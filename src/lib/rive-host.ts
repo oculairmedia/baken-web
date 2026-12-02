@@ -253,18 +253,20 @@ export function initRiveHost() {
           const m = mascots.find((x) => x.canvas === el);
           if (m) {
             m.visible = entry.isIntersecting;
-            if (entry.isIntersecting) m.rive.play();
+            if (entry.isIntersecting && !document.hidden) m.rive.play();
             else m.rive.pause();
+            if (entry.isIntersecting) (window as any).__bakenWakeGaze?.();
           }
           const mk = marks.find((x) => x.canvas === el);
           if (mk) {
             mk.visible = entry.isIntersecting;
-            if (entry.isIntersecting) mk.rive.play();
+            if (entry.isIntersecting && !document.hidden) mk.rive.play();
             else mk.rive.pause();
           }
         }
       },
-      { rootMargin: '80px 0px', threshold: 0.01 }
+      // Strict: anything outside the viewport does nothing at all.
+      { rootMargin: '0px', threshold: 0 }
     );
   }
   const io = sharedIo;
@@ -757,11 +759,35 @@ export function initRiveHost() {
         } catch {}
       }
 
-      requestAnimationFrame(tick);
+      scheduleTick();
     };
 
-    requestAnimationFrame(tick);
+    // Run the gaze loop only while a mascot is on screen and the tab is visible;
+    // otherwise stop requesting frames entirely.
+    let tickId: number | null = null;
+    const anyVisible = () => mascots.some((m) => m.visible);
+    function scheduleTick() {
+      tickId = null;
+      if (document.hidden || !anyVisible()) return;
+      tickId = requestAnimationFrame(tick);
+    }
+    (window as any).__bakenWakeGaze = () => {
+      if (tickId === null && !document.hidden && anyVisible()) {
+        lastSec = performance.now() * 0.001;
+        tickId = requestAnimationFrame(tick);
+      }
+    };
+    scheduleTick();
   }
+
+  // Hidden tab: pause every Rive instance; resume only the visible ones.
+  document.addEventListener('visibilitychange', () => {
+    for (const x of [...mascots, ...marks]) {
+      if (document.hidden || !x.visible) x.rive.pause();
+      else x.rive.play();
+    }
+    (window as any).__bakenWakeGaze?.();
+  });
 
   // Live OS color-scheme sync for auto-themed baken_mark.riv instances
   darkSchemeQuery.addEventListener('change', (ev) => {
