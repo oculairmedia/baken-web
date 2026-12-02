@@ -1050,7 +1050,12 @@
       if (env.eventTimer > 0) env.eventTimer = Math.max(0, env.eventTimer - dt);
 
       if (!reducedMotion) {
-        stepWater(dt, t);
+        // The heightfield uses explicit integration with stiff coupling (spreadK 1450),
+        // which is only stable for steps under ~26ms. A slow frame (busy main thread,
+        // 30Hz display, background tab) used to blow the finest ripple up into a
+        // sawtooth pinned at the clamp. Sub-step so every step stays well inside the limit.
+        const waterSteps = Math.max(1, Math.ceil(dt / 0.008));
+        for (let s = 0; s < waterSteps; s++) stepWater(dt / waterSteps, t);
         stepBuoysAndChains(dt, t);
         stepParticles(dt);
       } else {
