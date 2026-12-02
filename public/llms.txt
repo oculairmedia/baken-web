@@ -8,9 +8,9 @@
 - Built around a unified Rive presence system: the grounded basalt Baken mark carries app/connection state (`idle`, `boot`, `loading`, `connecting`, `degraded`, `ambient`, `success`), while per-agent Rive mascots carry turn activity (`listening`, `thinking`, `working`, `speaking`, `dreaming`, `sleeping`).
 
 ## Key links
-- Website: https://baken.ca
-- Download: https://baken.ca/download/
-- Docs: https://baken.ca/docs/
-- Latest releases (Android APK, Windows, Linux, host wrapper): https://github.com/oculairmedia/letta-mobile/releases/latest
-- Client & runtime source: https://github.com/oculairmedia/letta-mobile
-- Website source: https://github.com/oculairmedia/baken-web
+- [Website](https://baken.ca)
+- [Download](https://baken.ca/download/)
+- [Docs](https://baken.ca/docs/)
+- [Latest releases (Android APK, Windows, Linux, host wrapper)](https://github.com/oculairmedia/letta-mobile/releases/latest)
+- [Client & runtime source](https://github.com/oculairmedia/letta-mobile)
+- [Website source](https://github.com/oculairmedia/baken-web)
