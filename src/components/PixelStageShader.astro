@@ -150,7 +150,17 @@
       gl.uniform1f(uDpr, dpr);
     }
 
+    // The backdrop drifts very slowly, so 20fps is indistinguishable from 60
+    // and costs a third of the GPU/raster time.
+    const FRAME_MS = 50;
+    let lastDrawMs = -1e9;
+
     function draw(nowMs) {
+      if (!reducedMotion && nowMs - lastDrawMs < FRAME_MS) {
+        if (visible) rafId = requestAnimationFrame(draw);
+        return;
+      }
+      lastDrawMs = nowMs;
       resize();
       gl.uniform1f(uTime, reducedMotion ? 1.0 : nowMs * 0.001);
       gl.drawArrays(gl.TRIANGLES, 0, 6);

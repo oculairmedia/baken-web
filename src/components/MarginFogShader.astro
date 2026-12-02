@@ -17,6 +17,7 @@
     display: block;
     pointer-events: none;
     z-index: 2;
+    image-rendering: pixelated;
   }
 </style>
 
@@ -119,10 +120,10 @@
         vec2 cellCenterPx = gl_FragCoord.xy;
 
         // CSS pixel coordinates (top-down yCss matches window.scrollY & pointer coordinates)
-        float wCss = uRes.x / max(1.0, uDpr);
-        float hCss = uRes.y / max(1.0, uDpr);
-        float xCss = cellCenterPx.x / max(1.0, uDpr);
-        float yCss = hCss - (cellCenterPx.y / max(1.0, uDpr));
+        float wCss = uRes.x / max(0.25, uDpr);
+        float hCss = uRes.y / max(0.25, uDpr);
+        float xCss = cellCenterPx.x / max(0.25, uDpr);
+        float yCss = hCss - (cellCenterPx.y / max(0.25, uDpr));
 
         // Margin envelope:
         // Keep the central 1160px reading column completely clean; billow organic fog
@@ -294,18 +295,56 @@
     let smoothMouseY = -9999;
     let isDark = darkQuery.matches ? 1.0 : 0.0;
 
+    // Fog only ever lands in the side strips (the shader returns transparent for
+    // everything closer to centre), so we scissor the draw to those strips and
+    // skip shading the empty middle entirely. Same pixels, a fraction of the work.
+    const FOG_SCALE = 0.5;
+    let strips = [];
+
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(320, Math.round(window.innerWidth * dpr));
-      const h = Math.max(240, Math.round(window.innerHeight * dpr));
+      // Render at half resolution and let CSS scale it up; the shader works in
+      // CSS px via uDpr, so passing the effective ratio keeps the layout identical.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2) * FOG_SCALE;
+      const w = Math.max(160, Math.round(window.innerWidth * dpr));
+      const h = Math.max(120, Math.round(window.innerHeight * dpr));
       canvas.width = w;
       canvas.height = h;
       gl.viewport(0, 0, w, h);
       gl.uniform2f(uRes, w, h);
       gl.uniform1f(uDpr, dpr);
+
+      // Mirror the shader's edgeMask: strip width in CSS px, plus a few px of slack.
+      const wCss = w / dpr;
+      const gutterW = Math.max(0, (wCss - 1160) * 0.5);
+      let stripCss;
+      if (gutterW > 36) {
+        const innerStart = 580 - Math.min(42, gutterW * 0.22);
+        stripCss = wCss * 0.5 - innerStart + 4;
+      } else {
+        stripCss = 44 + 4;
+      }
+      const sw = Math.min(Math.ceil(w / 2), Math.ceil(stripCss * dpr));
+      strips = [[0, sw], [w - sw, sw]];
     }
 
+    // The fog drifts very slowly, so between interactions 20fps is visually
+    // identical to 60. Scrolling (parallax) and pointer moves (warmth/parallax
+    // easing) get full frame rate for a second afterwards.
+    const IDLE_FRAME_MS = 50;
+    let lastDrawMs = -1e9;
+    let lastInteractMs = -1e9;
+    const markInteract = () => { lastInteractMs = performance.now(); };
+    window.addEventListener('scroll', markInteract, { passive: true });
+
     function draw(nowMs) {
+      if (!reducedMotion.matches) {
+        const interacting = nowMs - lastInteractMs < 1000;
+        if (!interacting && nowMs - lastDrawMs < IDLE_FRAME_MS) {
+          if (!document.hidden) rafId = requestAnimationFrame(draw);
+          return;
+        }
+        lastDrawMs = nowMs;
+      }
       const t = reducedMotion.matches ? 2.4 : nowMs * 0.001;
       if (mouseX < -1000) {
         smoothMouseX = -9999;
@@ -318,13 +357,19 @@
         smoothMouseY += (mouseY - smoothMouseY) * 0.14;
       }
 
+      gl.disable(gl.SCISSOR_TEST);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(uTime, t);
       gl.uniform1f(uScrollY, window.scrollY || 0);
       gl.uniform1f(uDark, isDark);
       gl.uniform2f(uMouse, smoothMouseX, smoothMouseY);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.enable(gl.SCISSOR_TEST);
+      for (const [x, sw] of strips) {
+        gl.scissor(x, 0, sw, canvas.height);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+      gl.disable(gl.SCISSOR_TEST);
 
       if (!reducedMotion.matches && !document.hidden) {
         rafId = requestAnimationFrame(draw);
@@ -352,6 +397,7 @@
     window.addEventListener('pointermove', (e) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
+      markInteract();
     }, { passive: true });
     window.addEventListener('pointerleave', () => {
       mouseX = -9999;
