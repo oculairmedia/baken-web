@@ -220,6 +220,28 @@ const pointer = {
 
 let sharedIo: IntersectionObserver | null = null;
 
+// Mascots and marks show a still first frame until the visitor interacts with the
+// page (or it has been idle a few seconds). Load-time main-thread work stays low,
+// and after that everything behaves exactly as before.
+let animating = false;
+const START_FALLBACK_MS = 6000;
+function startAnimating() {
+  if (animating) return;
+  animating = true;
+  if (document.hidden) return;
+  for (const x of [...mascots, ...marks]) if (x.visible) x.rive.play();
+  (window as any).__bakenWakeGaze?.();
+}
+if (typeof window !== 'undefined') {
+  const kick = () => startAnimating();
+  for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']) {
+    window.addEventListener(ev, kick, { once: true, passive: true });
+  }
+  const arm = () => window.setTimeout(kick, START_FALLBACK_MS);
+  if (document.readyState === 'complete') arm();
+  else window.addEventListener('load', arm, { once: true });
+}
+
 export function initRiveHost() {
   if (typeof window === 'undefined') return;
 
@@ -253,14 +275,14 @@ export function initRiveHost() {
           const m = mascots.find((x) => x.canvas === el);
           if (m) {
             m.visible = entry.isIntersecting;
-            if (entry.isIntersecting && !document.hidden) m.rive.play();
+            if (entry.isIntersecting && animating && !document.hidden) m.rive.play();
             else m.rive.pause();
             if (entry.isIntersecting) (window as any).__bakenWakeGaze?.();
           }
           const mk = marks.find((x) => x.canvas === el);
           if (mk) {
             mk.visible = entry.isIntersecting;
-            if (entry.isIntersecting && !document.hidden) mk.rive.play();
+            if (entry.isIntersecting && animating && !document.hidden) mk.rive.play();
             else mk.rive.pause();
           }
         }
@@ -416,6 +438,10 @@ export function initRiveHost() {
         }
 
         rive.play();
+        if (!animating) {
+          // Render the first frame, then hold still until the page settles.
+          requestAnimationFrame(() => requestAnimationFrame(() => { if (!animating) rive.pause(); }));
+        }
         requestAnimationFrame(() => canvas.classList.add('rive-ready'));
 
         const rec: ActiveMascot = { canvas, rive, vmi, talk, visible: true, gaze };
@@ -498,6 +524,10 @@ export function initRiveHost() {
         }
 
         rive.play();
+        if (!animating) {
+          // Render the first frame, then hold still until the page settles.
+          requestAnimationFrame(() => requestAnimationFrame(() => { if (!animating) rive.pause(); }));
+        }
         const rec: ActiveMark = { canvas, rive, vmi, themeMode, visible: true };
         marks.push(rec);
         io?.observe(canvas);
@@ -765,7 +795,7 @@ export function initRiveHost() {
     // Run the gaze loop only while a mascot is on screen and the tab is visible;
     // otherwise stop requesting frames entirely.
     let tickId: number | null = null;
-    const anyVisible = () => mascots.some((m) => m.visible);
+    const anyVisible = () => animating && mascots.some((m) => m.visible);
     function scheduleTick() {
       tickId = null;
       if (document.hidden || !anyVisible()) return;
@@ -783,7 +813,7 @@ export function initRiveHost() {
   // Hidden tab: pause every Rive instance; resume only the visible ones.
   document.addEventListener('visibilitychange', () => {
     for (const x of [...mascots, ...marks]) {
-      if (document.hidden || !x.visible) x.rive.pause();
+      if (document.hidden || !x.visible || !animating) x.rive.pause();
       else x.rive.play();
     }
     (window as any).__bakenWakeGaze?.();
