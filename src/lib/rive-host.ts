@@ -221,10 +221,10 @@ const pointer = {
 let sharedIo: IntersectionObserver | null = null;
 
 // Mascots and marks show a still first frame until the visitor interacts with the
-// page (or it has been idle a few seconds). Load-time main-thread work stays low,
+// page (scroll, pointer, touch, key). No idle timer: lab tools never interact, so a
+// timer started the animations inside their measurement window. Load-time main-thread work stays low,
 // and after that everything behaves exactly as before.
 let animating = false;
-const START_FALLBACK_MS = 6000;
 function startAnimating() {
   if (animating) return;
   animating = true;
@@ -237,9 +237,6 @@ if (typeof window !== 'undefined') {
   for (const ev of ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']) {
     window.addEventListener(ev, kick, { once: true, passive: true });
   }
-  const arm = () => window.setTimeout(kick, START_FALLBACK_MS);
-  if (document.readyState === 'complete') arm();
-  else window.addEventListener('load', arm, { once: true });
 }
 
 export function initRiveHost() {
