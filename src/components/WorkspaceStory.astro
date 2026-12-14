@@ -1,0 +1,48 @@
+<section class="band band-rule" id="workspace">
+  <div class="container wrap">
+    <div class="band-head">
+      <h2>One weekend in Toronto.</h2>
+      <p data-aud="everyone">Ask Meridian for ideas on a call. Open Memory to see what it knows about your plans, then check the details in chat.</p>
+      <p data-aud="technical">Switch between an agent’s memory files, call history and mailbox. Reconnect from a paired client to see whether a task is still running.</p>
+    </div>
+    <div class="example">
+      <div class="mono">Meridian / Workspace</div>
+      <details open>
+        <summary>Memory</summary>
+        <svg viewBox="0 0 330 110" role="img" aria-label="Toronto connects to weekend plans and travel preferences">
+          <path d="M55 53L218 22M55 53L218 82" stroke="currentColor" opacity=".45"/>
+          <circle cx="55" cy="53" r="8" fill="#357bec"/>
+          <circle cx="218" cy="22" r="5" fill="#159484"/>
+          <circle cx="218" cy="82" r="5" fill="#159484"/>
+          <g fill="currentColor" font-size="13"><text x="29" y="80">Toronto</text><text x="230" y="26">Weekend</text><text x="230" y="86">Preferences</text></g>
+        </svg>
+        <p><code>travel/preferences.md</code><br/>I prefer walking and taking the streetcar to driving downtown.</p>
+      </details>
+      <details>
+        <summary>Voice call ended · 1m 21s</summary>
+        <p><strong>You</strong> · What’s happening in Toronto this weekend?</p>
+        <p><strong>Meridian</strong> · The Distillery Winter Village is on. Go before four for free entry. I’ll leave the details in chat.</p>
+      </details>
+      <details>
+        <summary>Agent mailbox</summary>
+        <p><strong>Meridian → Scout</strong> · Check Sunday admission and the nearest streetcar stop.</p>
+        <p><strong>Scout → Meridian</strong> · Free before 4 p.m. Take the 504A to Distillery Loop.</p>
+        <p>The agents exchange messages in their own inboxes without posting every step in your chat.</p>
+      </details>
+      <details>
+        <summary>Chat</summary>
+        <p><strong>Meridian</strong> · Sunday, December 13. Take the 504A to Distillery Loop. Arrive around three to get in free and stay for the lights.</p>
+      </details>
+    </div>
+    <p class="note">Illustrated example from development builds. The memory graph, call transcripts and agent mailboxes are newer than release v0.30.4.</p>
+  </div>
+</section>
+<style>
+  .example,.note { max-width: 46rem; margin-inline:auto; }
+  .example { border-block:1px solid currentColor; }
+  .mono,.note { color:var(--muted); font-size:.9rem; padding-block:1rem; }
+  details { border-top:1px solid color-mix(in srgb,currentColor 20%,transparent); }
+  summary { cursor:pointer; padding:1rem 0; font-weight:650; }
+  svg { display:block; width:min(100%,28rem); margin:auto; }
+  details p { margin:0 0 1rem; line-height:1.6; }
+</style>

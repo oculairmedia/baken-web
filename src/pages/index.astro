@@ -1,4 +1,5 @@
 ---
+import WorkspaceStory from "../components/WorkspaceStory.astro";
 import Layout from '../layouts/Layout.astro';
 import BakenMark from '../components/BakenMark.astro';
 import RiveMascot from '../components/RiveMascot.astro';
@@ -34,7 +35,7 @@ import { LINKS, BAKEN_ANCHOR, BAKEN_PEBBLE } from '../lib/brand';
       <h1>Agents that run on<br class="h1-break" /> your own machine.</h1>
 
       <p class="hero-lead" data-aud="everyone">
-        Baken is a personal AI assistant that lives on your own computer and comes with you on your phone. It remembers what matters to you, works with your files and apps, and keeps what it learns on your machine, not on someone else's server.
+        Baken is a personal AI assistant that runs on your computer and comes with you on your phone. Its memory lives in files you can read and edit. If you choose a cloud model, it receives your prompts and relevant context.
       </p>
       <p class="hero-lead" data-aud="technical">
         A native Android, Windows and Linux client for stateful agents on a host you run. letta-code runtime, plain-file memory on disk, MCP tools and any model provider or local inference, paired over end-to-end encrypted Iroh QUIC. No account, no Baken server, source available.
@@ -369,9 +370,9 @@ import { LINKS, BAKEN_ANCHOR, BAKEN_PEBBLE } from '../lib/brand';
           <div class="bento-art bento-art-top" style="--art:url('/art/cards/telegraph.png')" role="img" aria-label="Optical telegraph with an operator at the telescope, from De Bewonderenswaardige Telegraaph, 1794"></div>
           <div class="bento-copy">
             <h3 data-aud="everyone">Assistants that work together.</h3>
-            <p data-aud="everyone">Give different assistants different jobs. One can hand a task to another, and you see every handoff in the chat.</p>
+            <p data-aud="everyone">Give different assistants different jobs. Ask Meridian to coordinate an update with Builder while you get on with something else.</p>
             <h3 data-aud="technical">Agent handoff.</h3>
-            <p data-aud="technical">Agents on the same host can delegate to each other, for example a general agent to a coding agent, with each handoff recorded in the conversation.</p>
+            <p data-aud="technical">Agents on the same host can delegate tasks to each other. A general assistant can pass artwork and instructions to a coding agent.</p>
           </div>
           <div class="bento-ui dark-surface">
             <div class="ui-handoff">
@@ -412,6 +413,7 @@ import { LINKS, BAKEN_ANCHOR, BAKEN_PEBBLE } from '../lib/brand';
     </div>
   </section>
 
+  <WorkspaceStory />
   <!-- Plate VII: a fixed mark on the horizon, the thing the brand is named after -->
   <section class="verkenning" aria-label="Plate VII">
     <div class="vk-strip">

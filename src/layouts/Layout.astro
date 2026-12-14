@@ -198,7 +198,7 @@ const softwareSchema = {
         try { const c = sessionStorage.getItem('baken-gh-stars'); if (c) stars = Number(c); } catch {}
         if (stars === null) {
           try {
-            const res = await fetch('https://api.github.com/repos/oculairmedia/letta-mobile');
+            const res = await fetch('https://api.github.com/repos/oculairmedia/baken');
             if (res.ok) stars = (await res.json()).stargazers_count ?? null;
             if (stars !== null) { try { sessionStorage.setItem('baken-gh-stars', String(stars)); } catch {} }
           } catch {}

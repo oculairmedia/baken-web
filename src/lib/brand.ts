@@ -1,17 +1,17 @@
 export const LINKS = {
   // Every "Download" CTA lands here; the page links straight to the right release asset
   download: '/download',
-  releases: 'https://github.com/oculairmedia/letta-mobile/releases/latest',
-  releasesApi: 'https://api.github.com/repos/oculairmedia/letta-mobile/releases/latest',
-  appRepo: 'https://github.com/oculairmedia/letta-mobile',
+  releases: 'https://github.com/oculairmedia/baken/releases/latest',
+  releasesApi: 'https://api.github.com/repos/oculairmedia/baken/releases/latest',
+  appRepo: 'https://github.com/oculairmedia/baken',
   webRepo: 'https://github.com/oculairmedia/baken-web',
   // Security reports go through GitHub private vulnerability reporting until a mailbox exists
-  securityAdvisory: 'https://github.com/oculairmedia/letta-mobile/security/advisories/new',
+  securityAdvisory: 'https://github.com/oculairmedia/baken/security/advisories/new',
 };
 
 // Social profiles. Leave a value empty until the account exists: empty entries are not rendered.
 export const SOCIALS: { label: string; href: string }[] = [
-  { label: 'GitHub', href: 'https://github.com/oculairmedia/letta-mobile' },
+  { label: 'GitHub', href: 'https://github.com/oculairmedia/baken' },
   { label: 'X', href: '' },
   { label: 'Bluesky', href: '' },
   { label: 'Discord', href: '' },

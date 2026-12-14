@@ -17,7 +17,7 @@ CLOUDFLARE_API_TOKEN=<token> npx wrangler deploy
 ```
 
 - Custom domains: `baken.ca`, `www.baken.ca` (`workers_dev: false`).
-- Downloads point to `https://github.com/oculairmedia/letta-mobile/releases/latest`.
+- Downloads point to `https://github.com/oculairmedia/baken/releases/latest`.
 - Pushes to `main` deploy automatically via `.github/workflows/deploy.yml` once `CLOUDFLARE_API_TOKEN` is configured in repository secrets.
 
 ## Audience variants
