@@ -1,48 +1,121 @@
+---
+import RiveMascot from './RiveMascot.astro';
+const views = [
+  ['Memory','Follow a connection in the graph to the note behind it. Try selecting a name.'],
+  ['Chat','Open a finished call to read what you said. The answer stays in the conversation.'],
+  ['Mailbox','See what your assistants passed between them without reading every exchange in chat.'],
+];
+const notes = [
+  ['Meridian',154,120,'identity.md','I keep track of weekend plans and places worth revisiting.'],
+  ['Toronto',82,72,'places/toronto.md','We like walking through the Distillery District in winter.'],
+  ['Travel',225,42,'preferences/travel.md','Take the streetcar instead of driving downtown.'],
+  ['Weekends',239,178,'plans/weekends.md','Look for free events on Sunday afternoons.'],
+  ['Markets',72,206,'places/markets.md','Get there before sunset and stay for the lights.'],
+] as const;
+const colors = ['#f4f4f4','#64a7ff','#ffae65','#e987ba','#70d5bc'];
+---
 <section class="band band-rule" id="workspace">
-  <div class="container wrap">
-    <div class="band-head">
-      <h2>One weekend in Toronto.</h2>
-      <p data-aud="everyone">Ask Meridian for ideas on a call. Open Memory to see what it knows about your plans, then check the details in chat.</p>
-      <p data-aud="technical">Switch between an agent’s memory files, call history and mailbox. Reconnect from a paired client to see whether a task is still running.</p>
+  <div class="container wrap spread">
+    <div class="intro">
+      <h2>Beyond the chat.</h2>
+      <p data-aud="everyone">A Sunday in Toronto, from the things Meridian remembers to the plans you make together.</p>
+      <p data-aud="technical">Explore one agent’s memory files, voice journal and message threads in the same workspace.</p>
+      <div class="switches">
+        {views.map(([label,copy],i)=><button aria-pressed={i===0?'true':'false'}><strong>{label}</strong><span>{copy}</span></button>)}
+      </div>
+      <small>Interactive illustration · Development build</small>
     </div>
-    <div class="example">
-      <div class="mono">Meridian / Workspace</div>
-      <details open>
-        <summary>Memory</summary>
-        <svg viewBox="0 0 330 110" role="img" aria-label="Toronto connects to weekend plans and travel preferences">
-          <path d="M55 53L218 22M55 53L218 82" stroke="currentColor" opacity=".45"/>
-          <circle cx="55" cy="53" r="8" fill="#357bec"/>
-          <circle cx="218" cy="22" r="5" fill="#159484"/>
-          <circle cx="218" cy="82" r="5" fill="#159484"/>
-          <g fill="currentColor" font-size="13"><text x="29" y="80">Toronto</text><text x="230" y="26">Weekend</text><text x="230" y="86">Preferences</text></g>
-        </svg>
-        <p><code>travel/preferences.md</code><br/>I prefer walking and taking the streetcar to driving downtown.</p>
-      </details>
-      <details>
-        <summary>Voice call ended · 1m 21s</summary>
-        <p><strong>You</strong> · What’s happening in Toronto this weekend?</p>
-        <p><strong>Meridian</strong> · The Distillery Winter Village is on. Go before four for free entry. I’ll leave the details in chat.</p>
-      </details>
-      <details>
-        <summary>Agent mailbox</summary>
-        <p><strong>Meridian → Scout</strong> · Check Sunday admission and the nearest streetcar stop.</p>
-        <p><strong>Scout → Meridian</strong> · Free before 4 p.m. Take the 504A to Distillery Loop.</p>
-        <p>The agents exchange messages in their own inboxes without posting every step in your chat.</p>
-      </details>
-      <details>
-        <summary>Chat</summary>
-        <p><strong>Meridian</strong> · Sunday, December 13. Take the 504A to Distillery Loop. Arrive around three to get in free and stay for the lights.</p>
-      </details>
+    <div class="stage">
+      <div class="phone">
+        <div class="top"><b>Baken</b><svg width="56" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6M38 4h17M38 10h17M38 16h17"/></svg></div>
+        <div class="screen">
+          <h3>Memory</h3>
+          <div class="modes"><button aria-pressed="true">Graph</button><button aria-pressed="false">List</button></div>
+          <div class="map">
+            <svg viewBox="0 0 310 260" aria-hidden="true">
+              {notes.map(([,x,y],i)=><g stroke={colors[i]}>
+                <line x1="154" y1="120" x2={x} y2={y} opacity=".5"/>
+                {Array.from({length:7},(_,k)=>{
+                  const a=k*2.4+i, r=23+k*3;
+                  const cx=x+r*Math.cos(a), cy=y+r*Math.sin(a);
+                  return <g><line x1={x} y1={y} x2={cx} y2={cy} opacity=".27"/><circle cx={cx} cy={cy} r={1+k%3} fill={colors[i]} opacity=".75"/></g>
+                })}
+              </g>)}
+            </svg>
+            {notes.map(([name,x,y],i)=><button style={`--x:${100*x/310}%;--y:${100*y/260}%;--c:${colors[i]}`} aria-pressed={i===1?'true':'false'}>{name}</button>)}
+          </div>
+          {notes.map(([,,,path,text],i)=><div class="note" hidden={i!==1}><b>{path}</b><p>{text}</p></div>)}
+        </div>
+        <div class="screen" hidden>
+          <div class="agent"><RiveMascot size={36} shape="blob" color="#1E7BF0" state="speaking" title="Meridian"/>Meridian</div>
+          <details open><summary>Voice call ended · 1m 21s</summary>
+            <p class="bubble">What’s happening in Toronto this weekend?</p>
+            <small>Voice · 0:46</small><p>There’s the Winter Village. I’ll check when you can get in free.</p>
+          </details>
+          <p>Sunday at three gives you an hour before ticketed entry. Take the 504A to Distillery Loop and stay for the lights.</p>
+        </div>
+        <div class="screen" hidden>
+          <h3>Mailbox</h3>
+          <div class="modes"><button aria-pressed="true">Inbox</button><button aria-pressed="false">Sent</button></div>
+          <div class="letter"><b>Scout → Meridian</b><p>Sunday admission is free before four. The 504A stops at Distillery Loop.</p><small>Received · 10:42 AM</small></div>
+          <div class="letter" hidden><b>Meridian → Scout</b><p>Check Sunday admission for the Winter Village and find the closest streetcar stop.</p><small>Sent · 10:41 AM</small></div>
+        </div>
+      </div>
     </div>
-    <p class="note">Illustrated example from development builds. The memory graph, call transcripts and agent mailboxes are newer than release v0.30.4.</p>
   </div>
 </section>
+<script>
+  function select(button: Element) {
+    Array.from(button.parentElement!.children).filter(el=>el.matches('button')).forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target instanceof Element && e.target.closest('#workspace button');
+    if(!b)return;
+    const root=b.closest('section')!;
+    const index=Array.from(b.parentElement!.querySelectorAll('button')).indexOf(b);
+    select(b);
+    if(b.closest('.switches')) root.querySelectorAll<HTMLElement>('.screen').forEach((s,i)=>s.hidden=i!==index);
+    else if(b.closest('.map')) root.querySelectorAll<HTMLElement>('.note').forEach((n,i)=>n.hidden=i!==index);
+    else {
+      const screen=b.closest('.screen')!;
+      screen.querySelectorAll<HTMLElement>('.letter').forEach((l,i)=>l.hidden=i!==index);
+      screen.querySelector('.map')?.classList.toggle('list',index===1);
+    }
+  });
+</script>
 <style>
-  .example,.note { max-width: 46rem; margin-inline:auto; }
-  .example { border-block:1px solid currentColor; }
-  .mono,.note { color:var(--muted); font-size:.9rem; padding-block:1rem; }
-  details { border-top:1px solid color-mix(in srgb,currentColor 20%,transparent); }
-  summary { cursor:pointer; padding:1rem 0; font-weight:650; }
-  svg { display:block; width:min(100%,28rem); margin:auto; }
-  details p { margin:0 0 1rem; line-height:1.6; }
+  .spread{display:grid;grid-template-columns: 4fr 5fr;gap:7%;align-items:center}
+  .intro h2{font-size:clamp(2rem,4vw,4rem);letter-spacing:-.055em;line-height:1.08}
+  .intro p{margin:20px 0 32px;color:var(--muted);line-height:1.6;font-size:1.1rem}
+  button{font:inherit;background:none;color:inherit;border:none;cursor:pointer;padding:0}
+  .switches button{display:block;text-align:left;width:100%;padding:18px 0;border-top:1px solid var(--border-strong);color:var(--muted)}
+  .switches strong{font-size:1.22rem}
+  .switches button[aria-pressed=true],.switches button:hover{color:var(--text)}
+  .switches button[aria-pressed=true] strong:before{content:'●';color:var(--stone-2);margin-right:10px;font-size:.8em}
+  .switches span{display:block;line-height:1.55;font-size:.95rem;margin-top:6px}
+  small{display:block;color:var(--muted);margin-top:20px}
+  .stage{background:var(--bg-subtle);position:relative;isolation:isolate;padding:46px 12px;overflow:hidden}
+  .stage:before{content:'';position:absolute;inset:0;background:center/cover url('/art/waghenaer-vlie-marsdiep-1583.png');opacity:.36;z-index:-1}
+  .phone{max-width:358px;min-height:600px;background:#050506;color:#fff;margin:auto;border:4px solid #252528;border-radius:38px;box-shadow:0 22px 38px #0004;padding:24px 20px 34px;position:relative;font-size:14px;line-height:1.5}
+  .phone:after{content:'';position:absolute;bottom:10px;left:34%;width:32%;height:4px;background:white;border-radius:5px}
+  .top,.agent{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-bottom:24px}
+  .top{justify-content:space-between;font-size:16px}
+  .phone h3{font-size:22px;margin-bottom:14px;color:white}
+  .modes button{padding:7px 15px;border-radius:9px;font-size:13px}
+  .modes [aria-pressed=true],.map.list [aria-pressed=true]{background:#333336}
+  .map{position:relative;aspect-ratio:310/260;margin:22px 0}
+  .map svg{width:100%}
+  .map button{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);font-size:12px;text-shadow:0 1px 3px black,0 0 4px black;padding:8px}
+  .map button:before{content:'';display:block;background:var(--c);width:11px;height:11px;border-radius:50%;margin:0 auto 5px}
+  .map [aria-pressed=true]:before,.map button:hover:before{outline:1px solid var(--c);outline-offset:4px}
+  .map.list svg{display:none}
+  .map.list button{position:static;transform:none;display:flex;align-items:center;width:100%;gap:12px;padding:12px;border-radius:8px}
+  .map.list button:before{margin:0}
+  .note,.letter,details{border-top:1px solid #333;padding:16px 0}
+  .letter{margin-top:24px}
+  .phone p{margin:10px 0;color:#eee}
+  .phone small,summary{color:#bbb}
+  summary{cursor:pointer}
+  .phone .bubble{background:#262629;padding:12px;border-radius:18px 18px 4px 18px;margin:20px 0 20px 15%}
+  @media(max-width:800px){.spread{grid-template-columns:1fr;gap:20px}.switches{display:flex}.switches button{text-align:center}.switches strong{font-size:1rem}.switches span{display:none}.intro small{margin:0}.stage{padding:16px 6px}.phone{padding-inline:14px;min-height:560px}.intro p{margin:12px 0}}
 </style>
